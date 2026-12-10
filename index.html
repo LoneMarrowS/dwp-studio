@@ -1,0 +1,210 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
+<title>DWP Studio — Chromatic → DirectWave</title>
+<link rel="stylesheet" href="styles.css?v=20261215">
+</head>
+<body>
+<header class="topbar">
+  <div class="brand">
+    <div class="logo">DW</div>
+    <div>
+      <h1>DWP Studio</h1>
+      <p>Chromatic audio → DirectWave instrument for Android &amp; iPhone</p>
+    </div>
+  </div>
+  <div class="topbar-right">
+    <span class="pill">Android + iPhone</span>
+    <span class="pill">FL Studio Mobile</span>
+    <span class="pill">.dwp</span>
+  </div>
+</header>
+
+<main class="app">
+  <section class="col-main">
+
+    <div class="card" id="sourceCard">
+      <div class="card-head">
+        <h2>1. Source</h2>
+        <span class="hint">WAV, MP3, OGG, M4A</span>
+      </div>
+      <label class="drop" id="dropZone">
+        <input type="file" id="fileInput" accept="audio/*,.wav,.mp3,.ogg,.m4a,.flac">
+        <span class="drop-icon">♪</span>
+        <span class="drop-title">Choose a chromatic recording</span>
+        <span class="drop-sub">One file: Slicex markers or notes separated by silence. Nothing is uploaded.</span>
+      </label>
+      <div class="row row-2">
+        <label class="field">
+          <span>Project BPM</span>
+          <input type="number" id="bpm" value="120" min="20" max="400" step="1">
+        </label>
+        <label class="field">
+          <span>Instrument name</span>
+          <input type="text" id="instrumentName" value="" placeholder="Instrument name" maxlength="48">
+        </label>
+      </div>
+      <div class="file-info" id="fileInfo">No file loaded.</div>
+    </div>
+
+    <div class="card" id="notesCard">
+      <div class="card-head">
+        <h2>2. Notes</h2>
+        <span class="hint">Listen, correct, map</span>
+      </div>
+      <div class="row row-2">
+        <label class="field">
+          <span>Slice method</span>
+          <select id="sliceMethod">
+            <option value="auto" selected>Auto (markers, then note starts)</option>
+            <option value="markers">Use file markers only</option>
+            <option value="onsets">Auto-slice at note starts</option>
+            <option value="silence">Split on silence</option>
+          </select>
+        </label>
+        <label class="field">
+          <span>Sensitivity (auto-slice) <output id="sensitivityOut">50</output></span>
+          <input type="range" id="sensitivity" min="0" max="100" step="1" value="50">
+        </label>
+      </div>
+      <div class="row row-2">
+        <label class="field">
+          <span>Low note</span>
+          <select id="lowNote"><option value="">Load a file first</option></select>
+        </label>
+        <label class="field">
+          <span>High note</span>
+          <select id="highNote"><option value="">Load a file first</option></select>
+        </label>
+      </div>
+      <div class="row buttons">
+        <button class="btn ghost" id="redetectBtn">Re-detect notes</button>
+        <button class="btn ghost" id="mapBtn">Map from low note</button>
+      </div>
+      <div class="wave-wrap">
+        <canvas id="waveCanvas" height="110"></canvas>
+        <div class="wave-legend"><span class="hint">Waveform with slice lines. Click a slice to hear it.</span></div>
+      </div>
+      <div class="table-wrap">
+        <table class="note-table">
+          <thead>
+            <tr><th>#</th><th>Time</th><th>Note</th><th></th></tr>
+          </thead>
+          <tbody id="noteTableBody">
+            <tr><td colspan="4" class="empty">Load a file to detect notes.</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <p class="hint">▶ plays the slice. ♪ plays the note assigned to it. If the file already has Slicex markers they are used as-is; if not, notes are auto-sliced at their starts. Raise Sensitivity if notes are merged, lower it if one note becomes several.</p>
+    </div>
+
+    <div class="card">
+      <div class="card-head">
+        <h2>3. Sampling options</h2>
+        <span class="hint">FL Studio render dialog</span>
+      </div>
+      <div class="grid-3">
+        <label class="field"><span>Keys per zone</span><input type="number" id="keysPerZone" value="1" min="1" max="12"></label>
+        <label class="field"><span>Velocity layers</span><input type="number" id="velocityLayers" value="1" min="1" max="4"></label>
+        <label class="field"><span>Root offset</span><input type="number" id="rootOffset" value="0" min="-24" max="24"></label>
+        <label class="field"><span>Max length (bars)</span><input type="number" id="maxLength" value="1" min="0" max="64" step="0.25"></label>
+      </div>
+      <p class="hint">Keys per zone above 1 stretches one slice across several keys. Velocity layers store the same slice at stepped levels.</p>
+    </div>
+
+    <div class="card">
+      <div class="card-head">
+        <h2>4. Quality</h2>
+        <span class="hint">Playback-safe defaults</span>
+      </div>
+      <div class="grid-3">
+        <label class="field"><span>Resampling</span>
+          <select id="resample">
+            <option value="native" selected>Native source rate</option>
+            <option value="44100">High — 44.1 kHz</option>
+          </select>
+        </label>
+        <label class="field"><span>Bit depth</span>
+          <select id="bitDepth">
+            <option value="16" selected>16-bit int</option>
+          </select>
+        </label>
+        <label class="field"><span>Channels</span>
+          <select id="channels">
+            <option value="mono" selected>Native Audio</option>
+            <option value="stereo">Stereo (keep L/R)</option>
+          </select>
+        </label>
+        <label class="check"><input type="checkbox" id="normalize" checked><span>Normalize</span></label>
+        <label class="check"><input type="checkbox" id="declick" checked><span>Declick in / out</span></label>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="card-head">
+        <h2>5. Loop</h2>
+        <span class="hint">DirectWave loop points</span>
+      </div>
+      <label class="check"><input type="checkbox" id="loopEnable"><span>Enable loop</span></label>
+      <div class="grid-3 loop-grid">
+        <label class="field"><span>Start (bars into slice)</span><input type="number" id="loopStart" value="0" min="0" max="64" step="0.25"></label>
+        <label class="field"><span>Length (bars)</span><input type="number" id="loopLength" value="1" min="0" max="64" step="0.25"></label>
+      </div>
+      <p class="hint">Loop points are per sample: 0 bars starts at the slice, 1 bar covers one bar at the project BPM. Written into each sample's DirectWave format block.</p>
+    </div>
+
+    <div class="card generate-card">
+      <div class="card-head">
+        <h2>6. Generate</h2>
+        <span class="hint">Monolithic .dwp</span>
+      </div>
+      <button class="btn primary big" id="generateBtn" disabled>Build .dwp</button>
+      <div class="status" id="status">Load a chromatic file first.</div>
+      <div class="summary" id="summary"></div>
+    </div>
+
+  </section>
+
+  <aside class="col-side">
+    <div class="card preview-card">
+      <div class="card-head">
+        <h2>Preview</h2>
+        <span class="hint">Mapped zones</span>
+      </div>
+      <div class="preview-name" id="previewName">Instrument</div>
+      <div class="keyboard" id="keyboard"></div>
+      <div class="stats" id="stats">
+        <div><span>Notes</span><strong>—</strong></div>
+        <div><span>Range</span><strong>—</strong></div>
+        <div><span>Size</span><strong>—</strong></div>
+      </div>
+      <button class="btn primary" id="downloadBtn" disabled>Download .dwp</button>
+    </div>
+
+    <div class="card import-card">
+      <div class="card-head"><h2>On your phone</h2></div>
+      <ol class="steps">
+        <li><b>iPhone:</b> open this page in Safari and pick the chromatic WAV or MP4.</li>
+        <li>Tap <b>Build .dwp</b>, then <b>Download</b>. The file lands in <b>Files → Downloads</b>.</li>
+        <li>Tap the .dwp in Files → <b>Share</b> → <b>FL Studio Mobile</b>. It imports into <b>My Instruments</b>.</li>
+        <li><b>Android:</b> open this page in Chrome, build, and download the .dwp.</li>
+        <li>Open FL Studio Mobile → <b>My Instruments</b> → import, and pick the downloaded .dwp (or move it into FL Studio Mobile's folder and reload the app).</li>
+        <li>If FL Studio isn't in the share sheet on iPhone, move the file into FL Studio Mobile's folder in Files and reload the app.</li>
+      </ol>
+    </div>
+  </aside>
+</main>
+
+<footer class="footer">
+  <span>Built from a verified DWP template · 16-bit · native sample rate &amp; audio · works on Android &amp; iPhone · no uploads</span>
+</footer>
+
+<script src="template.js?v=20261215"></script>
+<script src="dwp.js?v=20261215"></script>
+<script src="audio.js?v=20261215"></script>
+<script src="ui.js?v=20261215"></script>
+</body>
+</html>
